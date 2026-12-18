@@ -89,7 +89,8 @@ fun simular(mostrador: Mostrador) {
 }
 
 fun main(args: Array<String>) {
-    val huecos = args.firstOrNull()?.toInt() ?: 5
+    val huecos = args.firstOrNull()?.toIntOrNull() ?: 5
+    if (huecos < 1) { println("El mostrador necesita al menos 1 hueco"); return }
     println("Mostrador de $huecos huecos")
     println("== Con monitor (wait / notifyAll) ==")
     println("Tiempo: ${measureTime { simular(MostradorMonitor(huecos)) }}")
