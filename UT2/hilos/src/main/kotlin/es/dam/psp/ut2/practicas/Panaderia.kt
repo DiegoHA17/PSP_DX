@@ -1,14 +1,17 @@
 package es.dam.psp.ut2.practicas
 
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
+import kotlin.time.measureTime
 
 /**
- * Práctica 3 · La panadería (productor-consumidor). Código de partida: completa los TODO
- * (sus letras son las de los apartados del enunciado).
+ * Práctica 3 · La panadería (productor-consumidor).
  *
  * Apuntes UT-2, apartados 7.1 (wait / notifyAll) y 7.2 (colas bloqueantes y píldora venenosa).
  * Ejecutar: ▶ junto a `main`. Hace la simulación dos veces, una con cada Mostrador; al final,
- * entre los tres clientes deben sumar 24 barras en cada una.
+ * entre los tres clientes deben sumar 24 barras en cada una. El número de huecos del mostrador
+ * se puede cambiar con un argumento del programa (por defecto, 5).
  *
  * 2 hornos (productores) hacen 12 barras cada uno y las dejan en un mostrador de 5 huecos.
  * 3 clientes (consumidores) compran barras hasta que se agotan las 24.
@@ -23,26 +26,32 @@ interface Mostrador {
     fun sacar(): Barra
 }
 
-/** TODO a: implementación con synchronized + wait() / notifyAll() sobre una ArrayDeque. */
+/** Implementación con synchronized + wait() / notifyAll() sobre una ArrayDeque. */
 class MostradorMonitor(private val capacidad: Int) : Mostrador {
-    override fun poner(barra: Barra) {
-        TODO("Práctica 3.a")
+    private val barras = ArrayDeque<Barra>()
+    private val monitor = Object()
+
+    override fun poner(barra: Barra) = synchronized(monitor) {
+        while (barras.size == capacidad) monitor.wait()
+        barras.addLast(barra)
+        monitor.notifyAll()
     }
 
-    override fun sacar(): Barra {
-        TODO("Práctica 3.a")
+    override fun sacar(): Barra = synchronized(monitor) {
+        while (barras.isEmpty()) monitor.wait()
+        val barra = barras.removeFirst()
+        monitor.notifyAll()
+        barra
     }
 }
 
-/** TODO b: la misma clase usando una ArrayBlockingQueue (sin synchronized ni wait). */
+/** La misma clase usando una ArrayBlockingQueue (sin synchronized ni wait). */
 class MostradorCola(capacidad: Int) : Mostrador {
-    override fun poner(barra: Barra) {
-        TODO("Práctica 3.b")
-    }
+    private val cola = ArrayBlockingQueue<Barra>(capacidad)
 
-    override fun sacar(): Barra {
-        TODO("Práctica 3.b")
-    }
+    override fun poner(barra: Barra) = cola.put(barra)
+
+    override fun sacar(): Barra = cola.take()
 }
 
 const val BARRAS_POR_HORNO = 12
@@ -53,6 +62,7 @@ const val CLIENTES = 3
 val CERRADO = Barra("-", -1)
 
 fun simular(mostrador: Mostrador) {
+    val total = AtomicInteger()
     val hornos = List(HORNOS) { h ->
         thread(name = "horno-$h") {
             for (n in 1..BARRAS_POR_HORNO) {
@@ -64,18 +74,25 @@ fun simular(mostrador: Mostrador) {
     val clientes = List(CLIENTES) { c ->
         thread(name = "cliente-$c") {
             var compradas = 0
-            // TODO c: sacar barras hasta recibir CERRADO; contar las compradas y dormir 100 ms por barra.
+            while (mostrador.sacar() != CERRADO) {
+                compradas++
+                Thread.sleep(100)
+            }
+            total.addAndGet(compradas)
             println("cliente-$c ha comprado $compradas barras")
         }
     }
     hornos.forEach { it.join() }
-    // TODO d: cuando los hornos terminan, poner una barra CERRADO por cada cliente.
+    repeat(CLIENTES) { mostrador.poner(CERRADO) }
     clientes.forEach { it.join() }
+    println("Total: ${total.get()} barras")
 }
 
-fun main() {
+fun main(args: Array<String>) {
+    val huecos = args.firstOrNull()?.toInt() ?: 5
+    println("Mostrador de $huecos huecos")
     println("== Con monitor (wait / notifyAll) ==")
-    simular(MostradorMonitor(5))
+    println("Tiempo: ${measureTime { simular(MostradorMonitor(huecos)) }}")
     println("== Con ArrayBlockingQueue ==")
-    simular(MostradorCola(5))
+    println("Tiempo: ${measureTime { simular(MostradorCola(huecos)) }}")
 }
