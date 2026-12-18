@@ -39,3 +39,6 @@ desktop.ini
 # Entregas con datos personales (nombre del alumno y capturas con la ruta del usuario):
 # se adjuntan a la tarea, no se publican en el repositorio
 **/entrega/
+
+# Datos generados por GeneradorDatos (Práctica 4 de la UT2)
+UT2/hilos/datos/
