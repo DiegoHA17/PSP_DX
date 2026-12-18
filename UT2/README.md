@@ -11,7 +11,7 @@ coordinación con `wait()`/`notifyAll()`.
 | Práctica | Código | Documentación |
 |----------|--------|---------------|
 | Guiada con IA: la taquilla concurrente | [`guiada/`](hilos/src/main/kotlin/es/dam/psp/ut2/guiada) (`TaquillaSegura.kt`, `TaquillaEspera.kt`) | [practica-guiada](documentacion/practica-guiada/README.md) |
-| Prácticas entregables 1-4: carrera, banco, panadería y contador | [`practicas/`](hilos/src/main/kotlin/es/dam/psp/ut2/practicas) (`Carrera.kt`, `Banco.kt`, `Panaderia.kt`, `ContadorHilos.kt`) | Documento PDF entregado en la plataforma |
+| Prácticas entregables 1-4: carrera, banco, panadería y contador | [`practicas/`](hilos/src/main/kotlin/es/dam/psp/ut2/practicas) (`Carrera.kt`, `Banco.kt`, `Panaderia.kt`, `ContadorHilos.kt`) | [Documento PDF](documentacion/practicas-entregables/UT2_Practicas_entregables_Diego_Herrera_Ayuso.pdf) |
 
 ## Proyectos
 
